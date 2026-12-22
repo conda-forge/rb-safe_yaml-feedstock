@@ -1,0 +1,58 @@
+schema_version: 1
+
+context:
+  name: safe_yaml
+  version: "1.0.5"
+  ruby_min: "3.3"
+
+package:
+  name: rb-safe_yaml
+  version: ${{ version }}
+
+source:
+  url: https://rubygems.org/downloads/${{ name }}-${{ version }}.gem
+  sha256: a6ac2d64b7eb027bdeeca1851fe7e7af0d668e133e8a88066a0c6f7087d9f848
+
+build:
+  number: 3
+  noarch: generic
+  script:
+    - gem install -N -l -V --norc --ignore-dependencies ${{ name }}-${{ version }}.gem
+    - gem unpack ${{ name }}-${{ version }}.gem
+
+requirements:
+  host:
+    - ruby ${{ ruby_min }}.*
+  run:
+    - ruby >=${{ ruby_min }}
+
+tests:
+  - package_contents:
+      files:
+        - share/rubygems/gems/${{ name }}-${{ version }}/lib/safe_yaml.rb
+        - share/rubygems/bin/safe_yaml
+        - share/rubygems/specifications/${{ name }}-${{ version }}.gemspec
+  - script:
+      - ruby -r safe_yaml -e 'exit 0'
+    requirements:
+      run:
+        - ruby ${{ ruby_min }}.*
+  - script:
+      - ruby -r safe_yaml -e 'exit 0'
+    requirements:
+      run:
+        - ruby 4.0.*
+
+about:
+  homepage: https://rubygems.org/gems/safe_yaml
+  license: MIT
+  license_file: ${{ name }}-${{ version }}/LICENSE.txt
+  summary: Parse YAML safely
+  documentation: http://www.rubydoc.info/gems/safe_yaml
+  repository: https://github.com/dtao/safe_yaml
+
+extra:
+  recipe-maintainers:
+    - sodre
+    - jdmarques
+    - conda-forge/ruby
